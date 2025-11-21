@@ -1,0 +1,51 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id  Int @id @default(autoincrement())
+  username String @db.VarChar(20)
+  firstName String @db.VarChar(20)
+  lastName String @db.VarChar(20)
+  hash String @db.Char(60)
+  files File[]
+  folders Folder[]
+}
+
+model File {
+  id Int @id @default(autoincrement())
+  name String
+  url String
+  sizeInMb Float
+  uploadTime DateTime @default(now())
+  user User @relation(fields: [userId], references: [id])
+  userId Int
+  folder Folder @relation(fields: [folderId], references: [id])
+  folderId Int @default(1)
+}
+
+model Folder {
+  id Int @id @default(autoincrement())
+  name String
+  user User @relation(fields: [userId], references: [id])
+  userId Int
+  files File[]
+}
+
+model Session {
+  id        String   @id
+  sid       String   @unique
+  data      String
+  expiresAt   DateTime
+}
