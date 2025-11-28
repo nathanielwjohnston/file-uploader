@@ -1,0 +1,19 @@
+<form action="/login" method="post">
+  <label for="username">Username</label>
+  <input
+    type="text"
+    name="username"
+    id="username"
+    value="<% locals.usernameAttempt %>"
+  />
+
+  <label for="password">Password</label>
+  <input
+    type="text"
+    name="password"
+    id="password"
+    value="<% locals.passwordAttempt %>"
+  />
+
+  <button type="submit">Log in</button>
+</form>

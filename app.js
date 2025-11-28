@@ -1,18 +1,62 @@
-require("dotenv").config();
+import "dotenv/config";
 
-const express = require("express");
+import express from "express";
 const app = express();
 
-const path = require("path");
+import session from "express-session";
+import passport from "passport";
+
+import { PrismaClient } from "./lib/generated/prisma/client.ts";
+import { PrismaPg } from "@prisma/adapter-pg";
+const adapter = new PrismaPg({
+  connectionString: process.env.DATABASE_URL,
+});
+const prisma = new PrismaClient({ adapter });
+import { PrismaSessionStore } from "@quixo3/prisma-session-store";
+import "./config/passport.js";
+import router from "./routes/router.js";
+
+import path from "path";
+
+import { fileURLToPath } from "url";
+import { dirname } from "path";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 app.use(express.static("public"));
 app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "ejs");
 app.use(express.urlencoded({ extended: true }));
 
-app.get("/", (req, res) => {
-  res.send("Hello world!");
+const sessionStore = new PrismaSessionStore(prisma, {
+  checkPeriod: 2 * 60 * 1000, // 2 minutes
+  dbRecordIdIsSessionId: true,
+  dbRecordIdFunction: undefined,
 });
+
+app.use(
+  session({
+    secret: process.env.SECRET,
+    resave: false,
+    saveUninitialized: true,
+    store: sessionStore,
+    cookie: {
+      maxAge: 1000 * 60 * 60 * 24,
+    },
+  })
+);
+
+app.use(passport.initialize());
+app.use(passport.session());
+
+// Default locals
+app.use((req, res, next) => {
+  res.locals.values = {};
+  next();
+});
+
+app.use("/", router);
 
 const port = process.env.PORT || 8080;
 

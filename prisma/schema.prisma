@@ -5,7 +5,7 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
   output   = "../lib/generated/prisma"
 }
 
@@ -15,7 +15,7 @@ datasource db {
 
 model User {
   id  Int @id @default(autoincrement())
-  username String @db.VarChar(20)
+  username String @db.VarChar(20) @unique
   firstName String @db.VarChar(20)
   lastName String @db.VarChar(20)
   hash String @db.Char(60)
