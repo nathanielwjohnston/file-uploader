@@ -92,7 +92,7 @@ export async function registerPost(req, res) {
 
   const hash = await generateHash(password);
   try {
-    await prisma.user.create({
+    const user = await prisma.user.create({
       data: {
         username,
         firstName: firstname,
@@ -100,8 +100,19 @@ export async function registerPost(req, res) {
         hash,
       },
     });
+
+    // TODO: does it matter if I'm not adding, say, files to the folder, or folders to the user?
+    // They don't show up in prisma studio when you don't add them, but
+    // maybe it is ok to still do this later I don't know yet
+
+    await prisma.folder.create({
+      data: {
+        name: "All",
+        userId: user.id,
+      },
+    });
   } catch (error) {
-    console.log("error " + error);
+    console.log("error: " + error);
   }
 
   res.redirect("/");
@@ -130,6 +141,22 @@ export const validateLogin = [
     .isLength({ min: 8, max: 20 })
     .withMessage(`Password ${pwLengthErr}`),
 ];
+
+export async function uploadGet(req, res, next) {
+  try {
+    const folders = await prisma.folder.findMany();
+    res.locals.folders = folders;
+  } catch (error) {
+    console.log("error: " + error);
+  }
+  res.render("template", {
+    page: "upload",
+    title: "Upload",
+  });
+}
+export async function uploadPost(req, res, next) {
+  res.redirect("/");
+}
 
 export async function loginPost(req, res, next) {
   const { username, password } = req.body;
