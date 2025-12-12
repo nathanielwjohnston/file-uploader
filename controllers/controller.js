@@ -9,6 +9,13 @@ import passport from "passport";
 import { generateHash } from "../lib/passwordUtils.js";
 import { body, validationResult } from "express-validator";
 
+// TODO: Might do this, but a lot of places here I just redirect
+// and don't give the user a message or anything. Could
+// even just log to console on success, say.
+
+// TODO: catch all for urls not set up e.g. folder/"an id
+// that isn't actually set or is now deleted"
+
 const emptyErr = "must not be empty";
 const alphaErr = "must only contain letters";
 const alphanumErr = "must only contain letters and numbers";
@@ -16,7 +23,6 @@ const lengthErr = "must be between 1 and 20 characters";
 const pwLengthErr = "must be between 8 and 20 characters";
 
 export async function registerGet(req, res) {
-  console.log("user" + req.user);
   res.render("template", {
     page: "register",
     title: "Register",
@@ -65,7 +71,7 @@ export const validateRegistration = [
     .custom((value, { req }) => {
       return value === req.body.password;
     })
-    .withMessage("Passords must match"),
+    .withMessage("Passwords must match"),
 ];
 
 export async function registerPost(req, res) {
@@ -101,9 +107,11 @@ export async function registerPost(req, res) {
       },
     });
 
-    // TODO: does it matter if I'm not adding, say, files to the folder, or folders to the user?
-    // They don't show up in prisma studio when you don't add them, but
-    // maybe it is ok to still do this later I don't know yet
+    // For future ref, the files don't show up
+    // on the folder in prisma studio because
+    // they aren't supposed to. It is a foreign key
+    // and so is not actually on the table, the
+    // folder is saved as a reference on a file.
 
     await prisma.folder.create({
       data: {
@@ -181,6 +189,160 @@ export async function loginPost(req, res, next) {
     successRedirect: "/",
     failureRedirect: "/login",
   })(req, res, next);
+}
+
+export async function createFolderGet(req, res, next) {
+  res.render("template", {
+    page: "createFolder",
+    title: "Create Folder",
+  });
+}
+
+export const validateFolderCreation = [
+  body("foldername")
+    .trim()
+    .notEmpty()
+    .withMessage(`Folder name ${emptyErr}`)
+    .isLength({ min: 0, max: 20 })
+    .withMessage(`Folder name ${lengthErr}`),
+];
+
+export async function createFolderPost(req, res, next) {
+  const { foldername } = req.body;
+
+  const result = validationResult(req);
+
+  if (!result.isEmpty()) {
+    const errors = result.array();
+    console.log(errors);
+    res.locals.values = {
+      fnameAttempt: foldername,
+    };
+
+    return res.status(400).render("template", {
+      page: "createFolder",
+      title: "Create Folder",
+    });
+  }
+
+  let folder;
+
+  try {
+    folder = await prisma.folder.create({
+      data: { name: foldername, userId: req.user.id },
+    });
+  } catch (error) {
+    console.log("error " + error);
+  }
+
+  const folderId = folder.id;
+
+  res.redirect(`/folder/${folderId}`);
+}
+export async function folderGet(req, res, next) {
+  const { id } = req.params;
+  let folder;
+
+  try {
+    folder = await prisma.folder.findUnique({
+      where: {
+        id: parseInt(id),
+      },
+      include: {
+        files: true,
+      },
+    });
+  } catch (error) {
+    console.log("error " + error);
+  }
+
+  res.locals.folder = folder.name;
+  res.locals.id = id;
+  res.locals.files = folder.files.map((file) => ({
+    id: file.id,
+    name: file.name,
+  }));
+
+  res.render("template", {
+    page: "folder",
+    title: folder.name,
+  });
+}
+
+export async function updateFolderGet(req, res, next) {
+  // TODO: any way of bringing folder from the auth on router?
+  // Yes,  set it on locals
+  const { id } = req.params;
+  let folder;
+
+  try {
+    folder = await prisma.folder.findUnique({
+      where: {
+        id: parseInt(id),
+      },
+    });
+  } catch (error) {
+    console.log("error " + error);
+  }
+
+  res.locals.folder = folder.name;
+  res.locals.id = id;
+
+  res.render("template", {
+    page: "updateFolder",
+    title: "Update Folder",
+  });
+}
+
+export const validateFolderUpdate = [
+  body("foldername")
+    .trim()
+    .notEmpty()
+    .withMessage(`Folder name ${emptyErr}`)
+    .isLength({ min: 0, max: 20 })
+    .withMessage(`Folder name ${lengthErr}`),
+];
+
+export async function updateFolderPost(req, res, next) {
+  const { foldername } = req.body;
+  const { id } = req.params;
+
+  const result = validationResult(req);
+
+  if (!result.isEmpty()) {
+    const errors = result.array();
+    console.log(errors);
+    res.locals.folder = foldername;
+
+    return res.status(400).render("template", {
+      page: "updateFolder",
+      title: "Update Folder",
+    });
+  }
+
+  try {
+    await prisma.folder.update({
+      where: { id: parseInt(id) },
+      data: {
+        name: foldername,
+      },
+    });
+  } catch (error) {
+    console.log("error " + error);
+  }
+
+  res.redirect(`/folder/${id}`);
+}
+export async function deleteFolder(req, res, next) {
+  const { id } = req.params;
+
+  await prisma.folder.delete({
+    where: {
+      id: parseInt(id),
+    },
+  });
+
+  res.redirect("/");
 }
 
 export async function logout(req, res, next) {

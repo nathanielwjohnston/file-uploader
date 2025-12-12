@@ -4,7 +4,7 @@
     type="text"
     name="username"
     id="username"
-    value="<% locals.usernameAttempt %>"
+    value="<%= locals.values.usernameAttempt %>"
   />
 
   <label for="password">Password</label>
@@ -12,7 +12,7 @@
     type="text"
     name="password"
     id="password"
-    value="<% locals.passwordAttempt %>"
+    value="<%= locals.values.passwordAttempt %>"
   />
 
   <button type="submit">Log in</button>

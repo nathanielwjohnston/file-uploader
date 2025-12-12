@@ -52,6 +52,15 @@ app.use(passport.session());
 
 // Default locals
 app.use((req, res, next) => {
+  // For future projects, need to think about
+  // using the term 'values' or just setting locals
+  // itself to {}. It is hard to stay consistent
+  // when using 'values'
+
+  // I think I really did this because initially I wanted
+  // to use locals.values when setting values of inputs in the ejs
+  // but it seems unnecessary, but check this
+
   res.locals.values = {};
   next();
 });

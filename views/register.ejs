@@ -1,18 +1,43 @@
 <form action="/register" method="post">
   <label for="firstname">First name</label>
-  <input type="text" name="firstname" id="firstname" />
+  <input
+    type="text"
+    name="firstname"
+    id="firstname"
+    value="<%= locals.values.fnameAttempt %>"
+  />
 
   <label for="lastname">Last name</label>
-  <input type="text" name="lastname" id="lastname" />
+  <input
+    type="text"
+    name="lastname"
+    id="lastname"
+    value="<%= locals.values.lnameAttempt %>"
+  />
 
   <label for="username">Username</label>
-  <input type="text" name="username" id="username" />
+  <input
+    type="text"
+    name="username"
+    id="username"
+    value="<%= locals.values.unameAttempt %>"
+  />
 
   <label for="password">Password</label>
-  <input type="text" name="password" id="password" />
+  <input
+    type="text"
+    name="password"
+    id="password"
+    value="<%= locals.values.pwAttempt %>"
+  />
 
   <label for="passwordconfirm">Confirm password</label>
-  <input type="text" name="passwordconfirm" id="passwordconfirm" />
+  <input
+    type="text"
+    name="passwordconfirm"
+    id="passwordconfirm"
+    value="<%= locals.values.pwcAttempt %>"
+  />
 
   <button type="submit">Register</button>
 </form>

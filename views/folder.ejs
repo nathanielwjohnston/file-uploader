@@ -1,0 +1,8 @@
+<h2><%= folder %></h2>
+
+<a href="/update-folder/<%= id %>">Update Folder</a>
+<form action="/delete-folder/<%= id %>" method="post">
+  <button type="submit">Delete Folder</button>
+</form>
+
+<%- include("./partials/fileList") %>
