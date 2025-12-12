@@ -40,10 +40,11 @@ const isNotAuthenticated = (req, res, next) => {
 
 const isFolderAuthenticated = async (req, res, next) => {
   const id = parseInt(req.params.id);
+  let folder;
   try {
-    const folder = await prisma.folder.findUnique({
+    folder = await prisma.folder.findUnique({
       where: {
-        id: id,
+        id: parseInt(id),
       },
     });
   } catch (error) {
@@ -54,6 +55,26 @@ const isFolderAuthenticated = async (req, res, next) => {
     next();
   } else {
     res.status(401).send("Only the owner is permitted to view this folder");
+  }
+};
+
+const isFileAuthenticated = async (req, res, next) => {
+  const id = parseInt(req.params.id);
+  let file;
+  try {
+    file = await prisma.file.findUnique({
+      where: {
+        id: parseInt(id),
+      },
+    });
+  } catch (error) {
+    console.log("error " + error);
+  }
+
+  if (file.userId === req.user.id) {
+    next();
+  } else {
+    res.status(401).send("Only the owner is permitted to view this file");
   }
 };
 
@@ -103,6 +124,13 @@ router.post(
   isAuthenticated,
   isFolderAuthenticated,
   controller.deleteFolder
+);
+
+router.get(
+  "/file/:id",
+  isAuthenticated,
+  isFileAuthenticated,
+  controller.getFile
 );
 
 export default router;

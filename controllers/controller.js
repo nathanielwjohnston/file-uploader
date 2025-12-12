@@ -351,3 +351,25 @@ export async function logout(req, res, next) {
     res.redirect("/");
   });
 }
+
+export async function getFile(req, res, next) {
+  const { id } = req.params;
+  let file;
+
+  try {
+    file = await prisma.file.findUnique({
+      where: {
+        id: parseInt(id),
+      },
+    });
+  } catch (error) {
+    console.log("error " + error);
+  }
+
+  res.locals.file = file;
+
+  res.render("template", {
+    page: "file",
+    title: file.name,
+  });
+}
