@@ -9,6 +9,8 @@ import passport from "passport";
 import { generateHash } from "../lib/passwordUtils.js";
 import { body, validationResult } from "express-validator";
 
+import { v2 as cloudinary } from "cloudinary";
+
 // TODO: Might do this, but a lot of places here I just redirect
 // and don't give the user a message or anything. Could
 // even just log to console on success, say.
@@ -162,8 +164,54 @@ export async function uploadGet(req, res, next) {
     title: "Upload",
   });
 }
+
+// TODO: verification for form as above and also
+// for the files themselves etc.
+
 export async function uploadPost(req, res, next) {
-  res.redirect("/");
+  const file = req.file;
+  const { filename, folder } = req.body;
+
+  // TODO: not actually sure what needs passed to upload here
+  // If it IS the path, then I will need to delete the images
+  // as they are uploaded to the folder
+  // Cont. The path DOES seem to work but I need to work
+  // out if this is the best way to do this or not
+  // I really would like to avoid saving it to the folder first
+
+  let uploadResult;
+
+  try {
+    const base64 = Buffer.from(file.buffer).toString("base64");
+    let dataURI = "data:" + file.mimetype + ";base64," + base64;
+    uploadResult = await cloudinary.uploader.upload(dataURI, {
+      resource_type: "auto",
+      public_id: filename,
+    });
+  } catch (error) {
+    console.log("error " + error);
+  }
+
+  const url = uploadResult.url.replace("/upload", "/upload/fl_attachment");
+  let dbFile;
+
+  try {
+    dbFile = await prisma.file.create({
+      data: {
+        name: filename,
+        url: url,
+        sizeInMb: uploadResult.bytes / 1000000,
+        userId: req.user.id,
+        folderId: parseInt(folder),
+      },
+    });
+  } catch (error) {
+    console.log("error " + error);
+  }
+
+  // TODO: redirect to uploaded file
+
+  res.redirect(`/file/${dbFile.id}`);
 }
 
 export async function loginPost(req, res, next) {

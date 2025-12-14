@@ -8,8 +8,9 @@ const {
   validateFolderUpdate,
 } = controller;
 import multer from "multer";
+const storage = new multer.memoryStorage();
 const upload = multer({
-  dest: "/home/woodge/repos/the-odin-project/file-uploader/uploads",
+  storage,
 });
 
 import { PrismaClient } from "../lib/generated/prisma/client.ts";
@@ -89,7 +90,7 @@ router.post("/login", validateLogin, controller.loginPost);
 router.get("/logout", isAuthenticated, controller.logout);
 
 router.get("/upload", isAuthenticated, controller.uploadGet);
-router.post("/upload", upload.single("uploaded-file"), controller.uploadPost);
+router.post("/upload", upload.single("file"), controller.uploadPost);
 
 router.get("/create-folder", isAuthenticated, controller.createFolderGet);
 router.post(

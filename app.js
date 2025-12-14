@@ -21,6 +21,8 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { dirname } from "path";
 
+import { v2 as cloudinary } from "cloudinary";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
@@ -49,6 +51,12 @@ app.use(
 
 app.use(passport.initialize());
 app.use(passport.session());
+
+cloudinary.config({
+  cloud_name: process.env.CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
 // Default locals
 app.use((req, res, next) => {

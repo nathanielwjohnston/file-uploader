@@ -1,14 +1,14 @@
 <form action="/upload" enctype="multipart/form-data" method="post">
   <label for="file">Add file:</label>
-  <input type="file" name="uploaded-file" id="file" />
+  <input type="file" name="file" id="file" required />
 
-  <label for="file-name">Change file name:</label>
-  <input type="text" name="file-name" id="file-name" />
+  <label for="filename">Choose file name:</label>
+  <input type="text" name="filename" id="filename" required />
 
-  <label for="folders">Choose a folder:</label>
-  <select name="folders" id="folders">
+  <label for="folder">Choose a folder:</label>
+  <select name="folder" id="folder">
     <% for (let folder of folders) { %>
-    <option value="<%= folder.name %>"><%= folder.name %></option>
+    <option value="<%= folder.id %>"><%= folder.name %></option>
     <% } %>
   </select>
 
