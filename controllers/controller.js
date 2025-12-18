@@ -152,6 +152,31 @@ export const validateLogin = [
     .withMessage(`Password ${pwLengthErr}`),
 ];
 
+export async function loginPost(req, res, next) {
+  const { username, password } = req.body;
+
+  const result = validationResult(req);
+
+  if (!result.isEmpty()) {
+    const errors = result.array();
+    console.log(errors);
+    res.locals.values = {
+      ...res.locals.values,
+      usernameAttempt: username,
+      passwordAttempt: password,
+    };
+    return res.status(400).render("template", {
+      page: "login",
+      title: "Login",
+    });
+  }
+
+  passport.authenticate("local", {
+    successRedirect: "/",
+    failureRedirect: "/login",
+  })(req, res, next);
+}
+
 export async function uploadGet(req, res, next) {
   try {
     const folders = await prisma.folder.findMany();
@@ -165,19 +190,18 @@ export async function uploadGet(req, res, next) {
   });
 }
 
-// TODO: verification for form as above and also
-// for the files themselves etc.
+export const validateUpload = [
+  body("filename")
+    .trim()
+    .notEmpty()
+    .withMessage(`File name ${emptyErr}`)
+    .isAlphanumeric()
+    .withMessage(`File name ${alphanumErr}`),
+];
 
 export async function uploadPost(req, res, next) {
   const file = req.file;
   const { filename, folder } = req.body;
-
-  // TODO: not actually sure what needs passed to upload here
-  // If it IS the path, then I will need to delete the images
-  // as they are uploaded to the folder
-  // Cont. The path DOES seem to work but I need to work
-  // out if this is the best way to do this or not
-  // I really would like to avoid saving it to the folder first
 
   let uploadResult;
 
@@ -209,34 +233,7 @@ export async function uploadPost(req, res, next) {
     console.log("error " + error);
   }
 
-  // TODO: redirect to uploaded file
-
   res.redirect(`/file/${dbFile.id}`);
-}
-
-export async function loginPost(req, res, next) {
-  const { username, password } = req.body;
-
-  const result = validationResult(req);
-
-  if (!result.isEmpty()) {
-    const errors = result.array();
-    console.log(errors);
-    res.locals.values = {
-      ...res.locals.values,
-      usernameAttempt: username,
-      passwordAttempt: password,
-    };
-    return res.status(400).render("template", {
-      page: "login",
-      title: "Login",
-    });
-  }
-
-  passport.authenticate("local", {
-    successRedirect: "/",
-    failureRedirect: "/login",
-  })(req, res, next);
 }
 
 export async function createFolderGet(req, res, next) {

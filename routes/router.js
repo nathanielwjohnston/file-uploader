@@ -9,8 +9,10 @@ const {
 } = controller;
 import multer from "multer";
 const storage = new multer.memoryStorage();
+import { fileTypeFromBuffer } from "file-type";
 const upload = multer({
   storage,
+  limits: { fileSize: 10000000 },
 });
 
 import { PrismaClient } from "../lib/generated/prisma/client.ts";
@@ -79,6 +81,18 @@ const isFileAuthenticated = async (req, res, next) => {
   }
 };
 
+const validateFileType = async (req, res, next) => {
+  const buffer = req.file.buffer;
+  const type = await fileTypeFromBuffer(buffer);
+  const allowedTypes = ["image/jpeg", "image/png"];
+
+  if (!type || !allowedTypes.includes(type.mime)) {
+    res.status(415).send("The file can only be an image");
+  } else {
+    next();
+  }
+};
+
 // TODO: should post requests be authenticated as well? Probably I would imagine, check this
 
 router.get("/register", isNotAuthenticated, controller.registerGet);
@@ -90,7 +104,12 @@ router.post("/login", validateLogin, controller.loginPost);
 router.get("/logout", isAuthenticated, controller.logout);
 
 router.get("/upload", isAuthenticated, controller.uploadGet);
-router.post("/upload", upload.single("file"), controller.uploadPost);
+router.post(
+  "/upload",
+  upload.single("file"),
+  validateFileType,
+  controller.uploadPost
+);
 
 router.get("/create-folder", isAuthenticated, controller.createFolderGet);
 router.post(
