@@ -178,8 +178,13 @@ export async function loginPost(req, res, next) {
 }
 
 export async function uploadGet(req, res, next) {
+  const userId = req.user.id;
   try {
-    const folders = await prisma.folder.findMany();
+    const folders = await prisma.folder.findMany({
+      where: {
+        userId: parseInt(userId),
+      },
+    });
     res.locals.folders = folders;
   } catch (error) {
     console.log("error: " + error);
@@ -416,5 +421,24 @@ export async function getFile(req, res, next) {
   res.render("template", {
     page: "file",
     title: file.name,
+  });
+}
+
+export async function getFolders(req, res, next) {
+  const userId = req.user.id;
+  try {
+    const folders = await prisma.folder.findMany({
+      where: {
+        userId: parseInt(userId),
+      },
+    });
+    res.locals.folders = folders;
+  } catch (error) {
+    console.log("error " + error);
+  }
+
+  res.render("template", {
+    page: "folders",
+    title: "Folders",
   });
 }

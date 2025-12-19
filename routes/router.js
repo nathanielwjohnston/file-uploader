@@ -153,4 +153,6 @@ router.get(
   controller.getFile
 );
 
+router.get("/folders", isAuthenticated, controller.getFolders);
+
 export default router;
