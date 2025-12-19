@@ -24,6 +24,18 @@ const alphanumErr = "must only contain letters and numbers";
 const lengthErr = "must be between 1 and 20 characters";
 const pwLengthErr = "must be between 8 and 20 characters";
 
+export async function homeGet(req, res) {
+  if (req.user) {
+    const { hash, ...user } = req.user;
+    res.locals.user = user;
+  }
+
+  res.render("template", {
+    page: "welcome",
+    title: "Welcome",
+  });
+}
+
 export async function registerGet(req, res) {
   res.render("template", {
     page: "register",

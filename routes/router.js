@@ -95,6 +95,8 @@ const validateFileType = async (req, res, next) => {
 
 // TODO: should post requests be authenticated as well? Probably I would imagine, check this
 
+router.get("/", controller.homeGet);
+
 router.get("/register", isNotAuthenticated, controller.registerGet);
 router.post("/register", validateRegistration, controller.registerPost);
 

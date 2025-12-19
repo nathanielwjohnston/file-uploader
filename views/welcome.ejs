@@ -1,0 +1,6 @@
+<% if (locals.user) { %>
+<h2>Welcome, <%= user.username %></h2>
+<a href="/logout">Log out</a>
+<% } else { %>
+<p>You look new here. Why not <a href="login">log in</a>?</p>
+<% } %>
