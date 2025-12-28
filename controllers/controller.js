@@ -11,9 +11,7 @@ import { body, validationResult } from "express-validator";
 
 import { v2 as cloudinary } from "cloudinary";
 
-// TODO: Might do this, but a lot of places here I just redirect
-// and don't give the user a message or anything. Could
-// even just log to console on success, say.
+import crypto from "crypto";
 
 // TODO: catch all for urls not set up e.g. folder/"an id
 // that isn't actually set or is now deleted"
@@ -332,8 +330,6 @@ export async function folderGet(req, res, next) {
 }
 
 export async function updateFolderGet(req, res, next) {
-  // TODO: any way of bringing folder from the auth on router?
-  // Yes,  set it on locals
   const { id } = req.params;
   let folder;
 
@@ -452,5 +448,90 @@ export async function getFolders(req, res, next) {
   res.render("template", {
     page: "folders",
     title: "Folders",
+  });
+}
+
+export async function createLinkGet(req, res, next) {
+  const userId = req.user.id;
+  try {
+    const folders = await prisma.folder.findMany({
+      where: { userId: parseInt(userId) },
+    });
+    res.locals.folders = folders;
+  } catch (error) {
+    console.log("error " + error);
+  }
+
+  res.render("template", {
+    page: "createLink",
+    title: "Create Link",
+  });
+}
+
+export const validateLinkCreation = [
+  body("duration")
+    .trim()
+    .notEmpty()
+    .withMessage(`Duration ${emptyErr}`)
+    .isNumeric()
+    .withMessage(`Duration must be a number in days`),
+];
+
+export async function createLinkPost(req, res, next) {
+  const { folder, duration } = req.body;
+
+  const expiry = new Date();
+  expiry.setDate(expiry.getDate() + parseInt(duration));
+
+  const link = crypto.randomBytes(32).toString("base64url");
+
+  let share;
+
+  try {
+    share = await prisma.share.create({
+      data: {
+        linkHash: link,
+        folderId: parseInt(folder),
+        expiry: expiry,
+        userId: parseInt(req.user.id),
+      },
+    });
+  } catch (error) {
+    console.log("error " + error);
+  }
+
+  res.redirect(`/share/${share.linkHash}`);
+}
+
+export async function shareLink(req, res, next) {
+  const { shareHash } = req.params;
+
+  console.log(shareHash);
+
+  try {
+    // Use include to simulate a join
+    const shareWithFolder = await prisma.share.findUnique({
+      where: {
+        linkHash: shareHash,
+      },
+      include: {
+        folder: { include: { files: true } },
+      },
+    });
+
+    if (shareWithFolder.expiry < new Date()) {
+      res.status(410).send("This link has expired");
+
+      return;
+    }
+
+    res.locals.folder = shareWithFolder.folder;
+  } catch (error) {
+    console.log("error " + error);
+  }
+
+  res.render("template", {
+    page: "sharedFolder",
+    title: `Shared Folder - ${res.locals.folder.name}`,
   });
 }

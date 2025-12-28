@@ -6,6 +6,7 @@ const {
   validateLogin,
   validateFolderCreation,
   validateFolderUpdate,
+  validateLinkCreation,
 } = controller;
 import multer from "multer";
 const storage = new multer.memoryStorage();
@@ -93,8 +94,6 @@ const validateFileType = async (req, res, next) => {
   }
 };
 
-// TODO: should post requests be authenticated as well? Probably I would imagine, check this
-
 router.get("/", controller.homeGet);
 
 router.get("/register", isNotAuthenticated, controller.registerGet);
@@ -156,5 +155,15 @@ router.get(
 );
 
 router.get("/folders", isAuthenticated, controller.getFolders);
+
+router.get("/share/create-link", isAuthenticated, controller.createLinkGet);
+router.post(
+  "/share/create-link",
+  isAuthenticated,
+  validateLinkCreation,
+  controller.createLinkPost
+);
+
+router.get("/share/:shareHash", controller.shareLink);
 
 export default router;

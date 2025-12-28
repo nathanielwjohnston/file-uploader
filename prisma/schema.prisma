@@ -21,6 +21,7 @@ model User {
   hash String @db.Char(60)
   files File[]
   folders Folder[]
+  shares Share[]
 }
 
 model File {
@@ -41,6 +42,16 @@ model Folder {
   user User @relation(fields: [userId], references: [id])
   userId Int
   files File[]
+  shares Share[]
+}
+
+model Share {
+  linkHash String @id
+  folder Folder @relation(fields: [folderId], references: [id])
+  folderId Int
+  expiry DateTime
+  user User @relation(fields: [userId], references: [id])
+  userId Int
 }
 
 model Session {

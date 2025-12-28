@@ -1,0 +1,13 @@
+<form action="/share/create-link" method="post">
+  <label for="folder">Choose a folder:</label>
+  <select name="folder" id="folder">
+    <% for (let folder of folders) { %>
+    <option value="<%= folder.id %>"><%= folder.name %></option>
+    <% } %>
+  </select>
+
+  <label for="duration">Specify duration of link (days):</label>
+  <input type="number" name="duration" id="duration" min="1" required />
+
+  <button type="submit">Create Link</button>
+</form>
