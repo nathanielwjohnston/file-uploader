@@ -503,8 +503,6 @@ export async function createLinkPost(req, res, next) {
 export async function shareLink(req, res, next) {
   const { shareHash } = req.params;
 
-  console.log(shareHash);
-
   try {
     // Use include to simulate a join
     const shareWithFolder = await prisma.share.findUnique({

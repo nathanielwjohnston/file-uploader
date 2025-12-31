@@ -35,7 +35,7 @@ const isAuthenticated = (req, res, next) => {
 
 const isNotAuthenticated = (req, res, next) => {
   if (req.isAuthenticated()) {
-    console.log("You are already logged in brev");
+    console.log("You are already logged in");
     res.redirect("/");
   } else {
     next();
@@ -55,7 +55,7 @@ const isFolderAuthenticated = async (req, res, next) => {
     console.log("error " + error);
   }
 
-  if (folder.userId === req.user.id) {
+  if (folder && folder.userId === req.user.id) {
     next();
   } else {
     res.status(401).send("Only the owner is permitted to view this folder");
@@ -75,7 +75,7 @@ const isFileAuthenticated = async (req, res, next) => {
     console.log("error " + error);
   }
 
-  if (file.userId === req.user.id) {
+  if (file && file.userId === req.user.id) {
     next();
   } else {
     res.status(401).send("Only the owner is permitted to view this file");
