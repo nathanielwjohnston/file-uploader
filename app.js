@@ -22,6 +22,7 @@ import { fileURLToPath } from "url";
 import { dirname } from "path";
 
 import { v2 as cloudinary } from "cloudinary";
+import { CustomNotFoundError } from "./errors/customNotFoundError.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -74,6 +75,33 @@ app.use((req, res, next) => {
 });
 
 app.use("/", router);
+
+app.use((req, res, next) => {
+  // IMPORTANT NOTE: will throw errors at times,
+  // but this is due to 404s associated with missing stylesheets,
+  // devtools etc.
+  next(new CustomNotFoundError("This page is missing"));
+});
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  const status = err.statusCode || 500;
+  let message;
+  if (status === 500) {
+    message = "Internal Server Error";
+  } else {
+    message = err.message;
+  }
+  res.status(status);
+  res.render("template", {
+    page: "error.ejs",
+    title: `${status} - ${err.message}`,
+    data: {
+      status,
+      message,
+    },
+  });
+});
 
 const port = process.env.PORT || 8080;
 

@@ -13,16 +13,13 @@ import { v2 as cloudinary } from "cloudinary";
 
 import crypto from "crypto";
 
-// TODO: catch all for urls not set up e.g. folder/"an id
-// that isn't actually set or is now deleted"
-
 const emptyErr = "must not be empty";
 const alphaErr = "must only contain letters";
 const alphanumErr = "must only contain letters and numbers";
 const lengthErr = "must be between 1 and 20 characters";
 const pwLengthErr = "must be between 8 and 20 characters";
 
-export async function homeGet(req, res) {
+export function homeGet(req, res) {
   if (req.user) {
     const { hash, ...user } = req.user;
     res.locals.user = user;
